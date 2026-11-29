@@ -1,7 +1,7 @@
 {
-  "versao": "2.49.3",
+  "versao": "2.49.4",
   "data": "28/11/2026",
   "notas": [
-    "Trocar um exercício unilateral por um feito com os dois lados (ex.: elevação com halteres) agora vira séries normais"
+    "Novo botão em cada série: + outro exercício em seguida (vira bi-set a partir daquela série, sem confundir com drop)"
   ]
 }

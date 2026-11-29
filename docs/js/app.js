@@ -592,7 +592,24 @@ function needAluno(el){
 function dropHtml(s){
   const dr=s.drop||[];
   return '<div class="drops">'+dr.map((d,i)=>'<div class="drop-l"><span>↳ drop'+(dr.length>1?" "+(i+1):"")+'</span><input data-df="reps" data-di="'+i+'" inputmode="numeric" autocomplete="off" placeholder="reps" value="'+esc(d.reps)+'" aria-label="Repetições do drop"><input data-df="peso" data-di="'+i+'" autocomplete="off" placeholder="kg" value="'+esc(d.peso)+'" aria-label="Peso do drop"></div>').join("")+
-    '<div class="drop-b"><button class="dropbtn" data-act="drop-add">'+(dr.length?"+ outro drop":"+ drop")+'</button>'+(dr.length?'<button class="dropbtn" data-act="drop-rm">− tirar drop</button>':"")+'</div></div>';
+    '<div class="drop-b"><button class="dropbtn" data-act="drop-add">'+(dr.length?"+ outro drop":"+ drop")+'</button>'+(dr.length?'<button class="dropbtn" data-act="drop-rm">− tirar drop</button>':"")+
+    (s.lado||s.aq||s.dc?"":'<button class="dropbtn" data-act="seq-set">+ outro exercício em seguida</button>')+'</div></div>';
+}
+// Fez outro exercício logo depois desta série (ex.: desenvolvimento e, na sequência, remada alta). Não é drop: é bi-set.
+// Liga os dois a partir desta série; as séries anteriores do segundo ficam vazias e não são gravadas.
+function seqNaSerie(bi,si){
+  const bl=S.draft.blocks,b=bl[bi];if(!b)return;
+  let nb=b.bi?bl.find(x=>x!==b&&x.bi===b.bi):null;
+  if(!nb){
+    const nome=(window.prompt("Qual exercício você fez em seguida? (ex.: Remada alta com barra)")||"").trim();if(!nome)return;
+    const prev=lastExact(nome);
+    nb={id:newId(),name:prev[0]?prev[0].ex:nome,grupo:S.exMap.get(strip(nome))||(prev[0]&&prev[0].grupo)||guessGroup(nome),sets:[],obs:""};
+    const idBi=Math.max(0,...bl.map(x=>x.bi||0))+1;b.bi=idBi;b.lado="a";nb.bi=idBi;nb.lado="b";
+    bl.splice(bi+1,0,nb);
+  }
+  const ult=lastExact(nb.name);
+  while(nb.sets.length<b.sets.length){const k=nb.sets.length;const r=ult[k]||ult[ult.length-1]||null;nb.sets.push(makeSet(k+1,r))}
+  saveDraft();renderLancar();toast(nb.name+" na sequência: preencha reps e peso dele na série "+(si+1)+" e nas próximas.");
 }
 // Cargas já usadas neste exercício na academia de hoje (barras e halteres fixos, pilhas): aparecem como sugestão ao digitar o peso.
 function pesosDaAcademia(nome){
@@ -1055,6 +1072,8 @@ function bindLancar(){
       row.querySelectorAll("[data-df]").forEach(inp=>inp.addEventListener("input",()=>{const d=(s.drop||[])[+inp.dataset.di];if(d){d[inp.dataset.df]=inp.value;saveDraft()}}));
       const dAdd=row.querySelector('[data-act="drop-add"]');if(dAdd)dAdd.onclick=()=>{(s.drop=s.drop||[]).push({reps:"",peso:""});saveDraft();rerenderCard(bi)};
       const dRm=row.querySelector('[data-act="drop-rm"]');if(dRm)dRm.onclick=()=>{(s.drop||[]).pop();saveDraft();rerenderCard(bi)};
+      // Outro exercício logo em seguida (não é drop): vira bi-set a partir desta série, com a série do outro exercício ao lado.
+      const sqS=row.querySelector('[data-act="seq-set"]');if(sqS)sqS.onclick=()=>seqNaSerie(bi,si);
       const tmB=row.querySelector('[data-act="tm"]');if(tmB)tmB.onclick=()=>row.classList.toggle("show-tm");
       const inf=row.querySelector(".set-info");if(inf&&novos())inf.addEventListener("click",e=>{if(e.target.closest("button,input,label,select"))return;row.classList.toggle("open")});
       row.querySelector('[data-act="note"]').onclick=()=>{s.note=!s.note;saveDraft();rerenderCard(bi);const o=$('.ex[data-b="'+bi+'"] .set[data-s="'+si+'"] .obs');if(o)o.focus()};

@@ -486,3 +486,6 @@ Esta versão substitui o modelo "aquecimento com séries extras" da v2.39.0 (que
 
 ## 2.49.3 - Unilateral vira ambos
 - swapExercise: trocar bloco unilateral (E/D) por exercício sem lado, sem "unilateral" no nome e sem histórico E/D, converte o cartão em séries normais (mantém as séries do lado E). Planilha do Cleyton: Modelos sem Fullbody e Treino teste, na ordem da semana (Braços, Perna A, Peito parte superior, Costas remadas, Ombro curto, Perna B, Superiores ativação) e os antigos depois; Ombro e Abdômen com posterior de ombro antes da rosca. Sthefany: método m-gluteovl01 (o mesmo da Suelen) a partir de 30/11/2026, no lugar do metodo-par.
+
+## 2.49.4 - Outro exercício em seguida
+- Botão "+ outro exercício em seguida" ao lado do "+ drop" em cada série: liga o exercício a outro (bi-set) a partir daquela série (seqNaSerie); séries anteriores do segundo ficam vazias e não são gravadas. Histórico corrigido: 28/11 Desenvolvimento no Smith s2-s5 e 22/11 Desenvolvimento militar s2-s3 estavam como drop; viraram o desenvolvimento + linhas de Remada alta (30 kg e 35 kg).
