@@ -489,3 +489,6 @@ Esta versão substitui o modelo "aquecimento com séries extras" da v2.39.0 (que
 
 ## 2.49.4 - Outro exercício em seguida
 - Botão "+ outro exercício em seguida" ao lado do "+ drop" em cada série: liga o exercício a outro (bi-set) a partir daquela série (seqNaSerie); séries anteriores do segundo ficam vazias e não são gravadas. Histórico corrigido: 28/11 Desenvolvimento no Smith s2-s5 e 22/11 Desenvolvimento militar s2-s3 estavam como drop; viraram o desenvolvimento + linhas de Remada alta (30 kg e 35 kg).
+
+## Central @41 (28/11/2026) - IA v4.1
+- Memória vai para a IA sem frases de dor/incômodo/cuidar do ombro (RX_DOR_IA ampliada); resumo novo também sai sem elas quando não houve relato. Frase com número fora dos FATOS é tirada (antes o parecer inteiro era recusado e o antigo ficava); título vazio usa fallback. Exemplo do título sem número. Parecer de 28/11 corrigido à mão (sem "dor no ombro").
