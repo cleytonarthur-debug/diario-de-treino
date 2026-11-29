@@ -483,3 +483,6 @@ Esta versão substitui o modelo "aquecimento com séries extras" da v2.39.0 (que
 
 ## Central @40 (28/11/2026) - IA v4
 - Título do parecer vira uma frase completa com o destaque e a comparação (estilo resumo do Strava); parecer abre com exclamação calorosa. Dor só entra se a pessoa comentou NESTE treino: RX_DOR_IA + dorHoje no defeito() e trava final que tira a frase. Pareceres antigos ([v3]) são refeitos uma vez. Planilha: panturrilha leg press unilateral 30 kg CL nos modelos (pedido no comentário de 27/11) e "0kg CL" corrigido para 30.
+
+## 2.49.3 - Unilateral vira ambos
+- swapExercise: trocar bloco unilateral (E/D) por exercício sem lado, sem "unilateral" no nome e sem histórico E/D, converte o cartão em séries normais (mantém as séries do lado E). Planilha do Cleyton: Modelos sem Fullbody e Treino teste, na ordem da semana (Braços, Perna A, Peito parte superior, Costas remadas, Ombro curto, Perna B, Superiores ativação) e os antigos depois; Ombro e Abdômen com posterior de ombro antes da rosca. Sthefany: método m-gluteovl01 (o mesmo da Suelen) a partir de 30/11/2026, no lugar do metodo-par.

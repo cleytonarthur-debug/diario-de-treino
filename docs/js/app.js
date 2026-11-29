@@ -1121,6 +1121,12 @@ function armed(b,armText,txt,fn){
 }
 function swapExercise(b,name){
   b.metaC=null;b.sets.forEach(s=>{s.metaC=false});
+  // Trocou um unilateral por um exercício feito com os dois lados juntos (ex.: elevação na polia unilateral → com halteres):
+  // o cartão deixa de ter E/D e vira séries normais.
+  if(b.uni&&!ladoDe(name)&&!/unilateral/i.test(name)&&!S.rows.some(r=>{const o=ladoDe(r.ex);return o&&strip(o.base)===strip(name)})){
+    b.uni=false;delete b.lado;
+    b.sets=b.sets.filter(s=>s.lado!=="D").map((s,i)=>{delete s.lado;delete s.exNome;s.n=i+1;return s});
+  }
   if(b.uni){
     const L=ladoDe(name);const nome=L?L.base:name;b.orig=b.orig||b.name;b.name=nome;b.grupo=S.exMap.get(strip(nome))||guessGroup(nome);
     b.sets.forEach(s=>{s.exNome=nome+" "+s.lado;const p=lastExact(s.exNome),r=p[s.n-1]||null;

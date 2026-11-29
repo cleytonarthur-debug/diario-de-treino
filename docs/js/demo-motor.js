@@ -54,7 +54,7 @@ const IA_MODELO = '@cf/meta/llama-4-scout-17b-16e-instruct';
 const IA_ANALISTA = '@cf/openai/gpt-oss-120b';
 const IA_REDATOR = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const IA_REVISOR = '@cf/openai/gpt-oss-120b';
-const IA_VERSAO_PARECER = '[v3] '; // marca no resumo: parecer sem ela é refeito sozinho quando o aluno abre a avaliação
+const IA_VERSAO_PARECER = '[v4] '; // marca no resumo: parecer sem ela é refeito sozinho quando o aluno abre a avaliação
 const IA_MAX_POR_DIA = 6; // por aluno, para não gastar o limite grátis
 
 /* =============== menu da planilha (só o professor vê) =============== */
@@ -1311,10 +1311,12 @@ const IA_SISTEMA = [
   '- Abaixo, sem motivo: "Hoje não foi o seu melhor. Já te vi fazendo melhor no supino, quero ver de novo. Dorme bem, come direito e chega com tudo no próximo."',
   '',
   'Responda somente com um objeto JSON com estas chaves:',
-  '"titulo" (até 8 palavras: a sua avaliação do treino, nunca o nome do treino);',
-  '"parecer" (de 70 a 120 palavras, em 2 ou 3 frases curtas por assunto, como mensagem de professor para aluno);',
+  '"titulo" (UMA frase completa de 10 a 20 palavras com o destaque do treino e a comparação que o prova, ex.: "Seu supino de hoje passou a última vez com 5 kg a mais, mostrando força crescendo"; nunca o nome do treino);',
+  '"parecer" (de 70 a 120 palavras, como mensagem de professor para aluno: abra com uma exclamação calorosa sobre o treino, conte o destaque com os números e a comparação com a última vez ou com a semana anterior, depois o resto);',
   '"recado" (até 35 palavras, para ler no início do próximo treino igual: o que fazer nele, com a carga do proximoPasso quando houver);',
-  '"resumo" (até 80 palavras: atualize a MEMÓRIA ANTERIOR com o que importa a longo prazo, como padrões de ânimo, dores, evolução e metas; sem nomes de pessoas).'
+  '"resumo" (até 80 palavras: atualize a MEMÓRIA ANTERIOR com o que importa a longo prazo, como padrões de ânimo, evolução e metas; dor só entra se a pessoa escreveu sobre ela; sem nomes de pessoas).',
+  '',
+  'DOR NUNCA VEM DA MEMÓRIA: só escreva dor, desconforto ou lesão se a pessoa escreveu sobre isso NOS COMENTÁRIOS DESTE TREINO. Dor de treinos antigos (na MEMÓRIA ou no histórico) não existe para este parecer.'
 ].join('\n');
 
 const IA_ANALISTA_SISTEMA = [
@@ -1336,6 +1338,7 @@ const IA_REVISOR_SISTEMA = [
   'Responda somente com JSON: {"aprovado": true ou false, "problemas": ["..."], "titulo": "...", "parecer": "...", "recado": "..."}. Se reprovar, entregue titulo, parecer e recado já CORRIGIDOS, mantendo a voz e usando só números dos FATOS. Se aprovar, devolva os mesmos textos.'
 ].join('\n');
 
+const RX_DOR_IA = /\bdor(es)?\b|\bdoi\b|\bdoe(u|ndo)?\b|\bdolorid|desconforto|lesao|lesionad|machuc/;
 const IA_PROIBIDAS =/é importante|lembre-se|continue assim|manter esse nível|a constância|cada treino conta|incluíste|fizeste|ficaste/i;
 
 // Todo número do texto precisa existir nos fatos. Se a IA inventar, fica o parecer por regras.
@@ -1349,7 +1352,7 @@ function mensagensIA_(memoria, fatos) {
   return [
     { role: 'system', content: IA_SISTEMA },
     { role: 'user', content: 'MEMÓRIA ANTERIOR:\n' + (memoria || '(ainda vazia)') + '\n\nFATOS:\n' + fatos +
-        '\n\nLEMBRE: escreva como nos exemplos, em primeira pessoa e com jeito de gente real, nunca como relatório. Só diga que um exercício já foi feito se feitoTambemEm estiver preenchido. Se estiver vazio e houver grupoTambemEm, diga que o grupo muscular já foi treinado nesse treino da semana, citando o nome dele. O parecer precisa ter de 70 a 120 palavras, citar pelo menos 2 exercícios com os números de hoje e terminar com o próximo passo concreto (proximoPasso). Só peça mais volume se FATOS.semana.avaliacaoVolume for "abaixo". Use FATOS.relatosDoDia e os relatos de cada exercício. Português do Brasil, sem formas de Portugal. O título é a sua opinião sobre o treino, sem repetir "abaixo do normal" nem o nome do treino. Antes de escrever, leia FATOS.comentariosDoTreino e responda a eles.' }
+        '\n\nLEMBRE: escreva como nos exemplos, em primeira pessoa e com jeito de gente real, nunca como relatório. Só diga que um exercício já foi feito se feitoTambemEm estiver preenchido. Se estiver vazio e houver grupoTambemEm, diga que o grupo muscular já foi treinado nesse treino da semana, citando o nome dele. O parecer precisa ter de 70 a 120 palavras, citar pelo menos 2 exercícios com os números de hoje e terminar com o próximo passo concreto (proximoPasso). Só peça mais volume se FATOS.semana.avaliacaoVolume for "abaixo". Use FATOS.relatosDoDia e os relatos de cada exercício. Português do Brasil, sem formas de Portugal. O título é UMA frase completa com o destaque do treino e a comparação que o prova (como o resumo de atividade do Strava), sem repetir "abaixo do normal" nem o nome do treino. Antes de escrever, leia FATOS.comentariosDoTreino e responda a eles.' }
   ];
 }
 
@@ -1392,7 +1395,7 @@ function parecerIA_(al, b) {
   };
   const jsonDe = function (resp) { return typeof resp === 'object' && resp ? resp : JSON.parse(String(resp).match(/\{[\s\S]*\}/)[0]); };
   const limpar = function (o) {
-    return { titulo: String(o.titulo || '').trim().slice(0, 90), parecer: String(o.parecer || '').trim().slice(0, 1000),
+    return { titulo: String(o.titulo || '').trim().slice(0, 160), parecer: String(o.parecer || '').trim().slice(0, 1000),
       recado: String(o.recado || '').trim().slice(0, 300), resumo: String(o.resumo || '').trim().slice(0, 900) };
   };
   const fatosObj = b.fatos || {};
@@ -1431,10 +1434,13 @@ function parecerIA_(al, b) {
   const semAcento = function (t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
   const nomesEx = ((b.fatos && b.fatos.exerciciosDeHoje) || []).map(function (e) { return semAcento(e.exercicio).split(/\s+/).slice(0, 2).join(' '); }).filter(function (n) { return n.length >= 4; });
   // Texto com frase pronta proibida, número inventado, sem citar exercícios ou falando de academia sem motivo: uma segunda tentativa, com o motivo.
+  // Dor só entra se a pessoa escreveu sobre ela neste treino.
+  const dorHoje = RX_DOR_IA.test(semAcento(JSON.stringify([fatosObj.comentariosDoTreino || '', fatosObj.relatosDoDia || '', ((fatosObj.exerciciosDeHoje) || []).map(function (e) { return e.relato || ''; })])));
   const defeito = function (s) {
     const t = semAcento(s.parecer);
     if (nomesEx.length && nomesEx.filter(function (n) { return t.indexOf(n) >= 0; }).length < Math.min(2, nomesEx.length)) return 'Você não citou pelo menos 2 exercícios de hoje pelo nome, com a melhor série e a comparação com a vez anterior. Cite-os.';
     if (!(b.fatos && b.fatos.academiaPadrao) && /mesma academia|mesmo com a academia|academia (sendo|ser) a mesma/.test(t)) return 'Não fale da academia: ela treinou onde sempre treina.';
+    if (!dorHoje && RX_DOR_IA.test(semAcento(s.titulo + ' ' + s.parecer + ' ' + s.recado))) return 'A pessoa NÃO falou de dor neste treino. Tire qualquer menção a dor, desconforto ou lesão.';
     if (IA_PROIBIDAS.test(s.parecer + ' ' + s.recado)) return 'Você usou uma frase pronta proibida (como "é importante", "lembre-se", "continue assim", "manter esse nível"). Reescreva falando de coisas específicas deste treino.';
     if (!numerosOk_(s.titulo + ' ' + s.parecer + ' ' + s.recado, baseNum)) return 'Você usou um número que não está nos FATOS. Use apenas números que aparecem nos FATOS.';
     return '';
@@ -1456,6 +1462,11 @@ function parecerIA_(al, b) {
     return { item: null, motivo: 'falhou' };
   }
   // garante a frase final sobre o próximo treino, no jeito do professor
+  if (saida && !dorHoje) { // última trava: frase com dor que a pessoa não relatou sai do texto
+    const tiraDor = function (t) { return String(t || '').split(/(?<=[.!])\s+/).filter(function (f) { return !RX_DOR_IA.test(semAcento(f)); }).join(' '); };
+    saida.parecer = tiraDor(saida.parecer); saida.recado = tiraDor(saida.recado);
+    if (RX_DOR_IA.test(semAcento(saida.titulo))) saida.titulo = '';
+  }
   const fecho = String((b.fatos && b.fatos.fecho) || '').slice(0, 160);
   if (saida.parecer && fecho && !/pr[oó]xim|quero (ver|voc)|repet|mant[eê]|suba|subir|firm|vamos|descans|recupere/i.test(saida.parecer + ' ' + saida.recado)) saida.parecer += ' ' + fecho;
   const base = fatos + ' ' + memoria;
