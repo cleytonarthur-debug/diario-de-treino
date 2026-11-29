@@ -480,3 +480,6 @@ Esta versão substitui o modelo "aquecimento com séries extras" da v2.39.0 (que
 
 ## 2.49.2 - Meta superada não firma
 - estadoMeta: se a carga feita passa 3% da meta do coach (com as repetições), evento "superou": não entra em firmar e a meta antiga some (ex.: leg press firmando 105 kg cl quando já fazia 140 kg cl). Planilha: tirado "(teste)" do peso do Voador inverso (9 linhas).
+
+## Central @40 (28/11/2026) - IA v4
+- Título do parecer vira uma frase completa com o destaque e a comparação (estilo resumo do Strava); parecer abre com exclamação calorosa. Dor só entra se a pessoa comentou NESTE treino: RX_DOR_IA + dorHoje no defeito() e trava final que tira a frase. Pareceres antigos ([v3]) são refeitos uma vez. Planilha: panturrilha leg press unilateral 30 kg CL nos modelos (pedido no comentário de 27/11) e "0kg CL" corrigido para 30.
