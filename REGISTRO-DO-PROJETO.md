@@ -492,3 +492,6 @@ Esta versão substitui o modelo "aquecimento com séries extras" da v2.39.0 (que
 
 ## Central @41 (28/11/2026) - IA v4.1
 - Memória vai para a IA sem frases de dor/incômodo/cuidar do ombro (RX_DOR_IA ampliada); resumo novo também sai sem elas quando não houve relato. Frase com número fora dos FATOS é tirada (antes o parecer inteiro era recusado e o antigo ficava); título vazio usa fallback. Exemplo do título sem número. Parecer de 28/11 corrigido à mão (sem "dor no ombro").
+
+## 2.49.5 - Coach nao sugere carga que nao existe
+- aSubir(): ao pular uma carga marcada em faltasDe (voce avisou que nao tem), proxCarga volta a usar o passo da barra/halter (2,5 kg ate 30 kg, 5 kg acima) em vez de salto 0. Era o que gerava 14,5 kg na Rosca sentado no banco 90deg. Planilha do Cleyton: Historico linha 3292 (09/11) com 14,5kg corrigida para 15kg; aba Modelos, treino Bracos atualizado com as cargas reais de 30/11 (Rosca direta 35 kg nas 4, Triceps polia 60/65/65/65, Rosca sentado 15 kg x 10/10/8, Triceps frances 50 kg, Scott 17,5/15/15, Panturrilha leg press 60 kg cl); recado do parecer de 30/11 passa a pedir 15 kg na rosca sentado.
