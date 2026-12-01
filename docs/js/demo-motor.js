@@ -1311,7 +1311,7 @@ const IA_SISTEMA = [
   '- Abaixo, sem motivo: "Hoje não foi o seu melhor. Já te vi fazendo melhor no supino, quero ver de novo. Dorme bem, come direito e chega com tudo no próximo."',
   '',
   'Responda somente com um objeto JSON com estas chaves:',
-  '"titulo" (UMA frase completa de 10 a 20 palavras com o destaque do treino e a comparação que o prova, ex.: "Seu supino de hoje passou a última vez com 5 kg a mais, mostrando força crescendo"; nunca o nome do treino);',
+  '"titulo" (UMA frase completa de 10 a 20 palavras com o destaque do treino e a comparação que o prova, no jeito de "Seu supino de hoje passou a última vez, mostrando força crescendo", mas com os números reais dos FATOS; nunca o nome do treino);',
   '"parecer" (de 70 a 120 palavras, como mensagem de professor para aluno: abra com uma exclamação calorosa sobre o treino, conte o destaque com os números e a comparação com a última vez ou com a semana anterior, depois o resto);',
   '"recado" (até 35 palavras, para ler no início do próximo treino igual: o que fazer nele, com a carga do proximoPasso quando houver);',
   '"resumo" (até 80 palavras: atualize a MEMÓRIA ANTERIOR com o que importa a longo prazo, como padrões de ânimo, evolução e metas; dor só entra se a pessoa escreveu sobre ela; sem nomes de pessoas).',
@@ -1338,7 +1338,7 @@ const IA_REVISOR_SISTEMA = [
   'Responda somente com JSON: {"aprovado": true ou false, "problemas": ["..."], "titulo": "...", "parecer": "...", "recado": "..."}. Se reprovar, entregue titulo, parecer e recado já CORRIGIDOS, mantendo a voz e usando só números dos FATOS. Se aprovar, devolva os mesmos textos.'
 ].join('\n');
 
-const RX_DOR_IA = /\bdor(es)?\b|\bdoi\b|\bdoe(u|ndo)?\b|\bdolorid|desconforto|lesao|lesionad|machuc/;
+const RX_DOR_IA = /\bdor(es)?\b|\bdoi\b|\bdoe(u|ndo)?\b|\bdolorid|desconforto|incomod|pinc|lesao|lesionad|machuc|(cuid|atencao|recupera|proteg)[^.]{0,25}\b(ombro|joelho)/;
 const IA_PROIBIDAS =/é importante|lembre-se|continue assim|manter esse nível|a constância|cada treino conta|incluíste|fizeste|ficaste/i;
 
 // Todo número do texto precisa existir nos fatos. Se a IA inventar, fica o parecer por regras.
@@ -1381,7 +1381,9 @@ function parecerIA_(al, b) {
   cache.put(rk, '1', 150);
   cache.put(ck, String(usados + 1), 86400);
   const anteriores = ja ? linhas.filter(function (r) { return r !== ja; }) : linhas;
-  const memoria = !b.soTeste && anteriores.length ? String(anteriores[anteriores.length - 1][5] || '').replace(IA_VERSAO_PARECER, '') : '';
+  // A memória vai sem frases de dor: dor só entra no parecer quando a pessoa relata no próprio treino.
+  const memoria = (!b.soTeste && anteriores.length ? String(anteriores[anteriores.length - 1][5] || '').replace(/^\[v\d+\]\s*/, '') : '')
+    .split(/(?<=[.!])\s+/).filter(function (f) { return !RX_DOR_IA.test(f.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()); }).join(' ');
   const fatos = JSON.stringify(b.fatos || {}).slice(0, 13000);
   let saida;
   const baseNum = fatos + ' ' + memoria;
@@ -1464,12 +1466,18 @@ function parecerIA_(al, b) {
   // garante a frase final sobre o próximo treino, no jeito do professor
   if (saida && !dorHoje) { // última trava: frase com dor que a pessoa não relatou sai do texto
     const tiraDor = function (t) { return String(t || '').split(/(?<=[.!])\s+/).filter(function (f) { return !RX_DOR_IA.test(semAcento(f)); }).join(' '); };
-    saida.parecer = tiraDor(saida.parecer); saida.recado = tiraDor(saida.recado);
+    saida.parecer = tiraDor(saida.parecer); saida.recado = tiraDor(saida.recado); saida.resumo = tiraDor(saida.resumo);
     if (RX_DOR_IA.test(semAcento(saida.titulo))) saida.titulo = '';
   }
   const fecho = String((b.fatos && b.fatos.fecho) || '').slice(0, 160);
   if (saida.parecer && fecho && !/pr[oó]xim|quero (ver|voc)|repet|mant[eê]|suba|subir|firm|vamos|descans|recupere/i.test(saida.parecer + ' ' + saida.recado)) saida.parecer += ' ' + fecho;
   const base = fatos + ' ' + memoria;
+  // Em vez de jogar fora o parecer inteiro, tira só a frase com número que não está nos fatos.
+  const soNumerosCertos = function (t) { return String(t || '').split(/(?<=[.!])\s+/).filter(function (f) { return numerosOk_(f, base); }).join(' '); };
+  saida.parecer = soNumerosCertos(saida.parecer); saida.recado = soNumerosCertos(saida.recado);
+  if (saida.titulo && !numerosOk_(saida.titulo, base)) saida.titulo = '';
+  if (!saida.titulo) saida.titulo = String((b.fatos && b.fatos.titulo) || 'Treino lido pelo coach').slice(0, 160);
+  if (!saida.resumo) saida.resumo = String(memoria || '').slice(0, 900) || 'Treino registrado.';
   if (!saida.titulo || !saida.parecer || !saida.resumo ||
       !numerosOk_(saida.titulo + ' ' + saida.parecer + ' ' + saida.recado, base)) return { item: null, motivo: 'texto_recusado' };
   if (b.soTeste && eProfessor_(al)) return { item: paraApp([data, treino, saida.titulo, saida.parecer, saida.recado]) }; // prévia, sem gravar

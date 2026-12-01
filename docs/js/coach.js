@@ -398,7 +398,7 @@ function treino(rows,key){
       // Histórico de cargas da academia: sem salto cadastrado, só sugere uma carga que já existe nessa academia (a próxima acima da atual).
       if(!(salto>0)){const prox=cargasGym.find(x=>x>P.n+1e-9);if(prox)c=prox}
       const topoM=topoMeta(top.meta)||R||0;
-      if(R&&c>P.n&&(c/P.n-1)>0.10&&R<topoM+4){const alvo=R+2;return ["manter "+fmtP(P.n,P.cl)+" e ir para "+alvo+" repetições (de "+fmtP(P.n,P.cl)+" para "+fmtP(c,P.cl)+" é salto grande, primeiro mais repetições)",fmtP(P.n,P.cl)+" × "+alvo]}const fl=faltasDe(ex.rows.concat(gym?anteriores.filter(r=>strip(r.academia)===strip(gym)):[]));while(fl.has(c))c=proxCarga(c,salto);const nv=fmtP(c,P.cl);return ["subir para "+nv+" (hoje "+fmtP(P.n,P.cl)+(R?" × "+R:"")+(salto?", a máquina sobe de "+nf(salto)+" em "+nf(salto)+" kg":"")+")",nv]};
+      if(R&&c>P.n&&(c/P.n-1)>0.10&&R<topoM+4){const alvo=R+2;return ["manter "+fmtP(P.n,P.cl)+" e ir para "+alvo+" repetições (de "+fmtP(P.n,P.cl)+" para "+fmtP(c,P.cl)+" é salto grande, primeiro mais repetições)",fmtP(P.n,P.cl)+" × "+alvo]}const fl=faltasDe(ex.rows.concat(gym?anteriores.filter(r=>strip(r.academia)===strip(gym)):[]));while(fl.has(c))c=proxCarga(c,salto||(c<30?2.5:5));const nv=fmtP(c,P.cl);return ["subir para "+nv+" (hoje "+fmtP(P.n,P.cl)+(R?" × "+R:"")+(salto?", a máquina sobe de "+nf(salto)+" em "+nf(salto)+" kg":"")+")",nv]};
     const aManter=()=>!R?null:P?["manter "+fmtP(P.n,P.cl)+" × "+R,fmtP(P.n,P.cl)+" × "+R]:["manter "+R+" repetições",R+" repetições"];
     const aMais=()=>!R?null:P?[fmtP(P.n,P.cl)+" × "+(R+1)+" (1 repetição a mais)",fmtP(P.n,P.cl)+" × "+(R+1)]:[(R+1)+" repetições (1 a mais)",(R+1)+" repetições"];
     if(!anteriores.length){
