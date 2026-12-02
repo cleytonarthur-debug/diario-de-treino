@@ -70,6 +70,8 @@ function padronizar(original){
   for(const [rx,f,aceita] of R){
     if(!rx.test(sem)&&!rx.test(norm(orig)))continue;
     let nome=typeof f==="function"?f(sem,lado):f;
+    // "unilateral" escrito pela pessoa não se perde quando a regra só o acrescenta junto com o lado (ex.: "Cadeira extensora unilateral" sem o E/D no fim).
+    if(/\bunilateral\b/.test(n)&&!/unilateral/.test(norm(nome))&&!/^(posterior|remada serrote)/.test(norm(nome)))nome+=" unilateral";
     if(lado&&aceita){if(!/unilateral/.test(norm(nome))&&!/^(posterior|remada serrote)/.test(norm(nome)))nome+=" unilateral";nome+=" "+lado}
     return {nome,maquina,mudou:nome!==orig};
   }
