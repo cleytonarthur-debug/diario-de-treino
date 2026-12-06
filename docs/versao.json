@@ -1,7 +1,7 @@
 {
-  "versao": "2.49.6",
-  "data": "01/12/2026",
+  "versao": "2.49.7",
+  "data": "05/12/2026",
   "notas": [
-    "Unilateral sem lado nao se mistura com o bilateral"
+    "Sem salto de carga em anilha e peso livre; unilateral separa sozinho"
   ]
 }

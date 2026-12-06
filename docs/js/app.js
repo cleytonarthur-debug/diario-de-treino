@@ -485,11 +485,12 @@ const SALTOS=["1","2","2,5","5","10"];
 const fmtSalto=v=>String(v==null?"":v).replace(".",",").trim();
 function nomesMaquinas(){const v=new Map();S.rows.forEach(r=>{if(r.maq)v.set(strip(r.maq),r.maq)});return [...v.values()].reverse()}
 function rowsDoEx(b){const k=exKey(b.name);return S.rows.filter(r=>r.done&&!r.aq&&!r.dc&&exKey(r.ex)===k)}
-function saltoSalvo(b,maq){const rs=rowsDoEx(b).filter(r=>r.salto&&strip(r.maq)===strip(maq));return rs.length?fmtSalto(rs[rs.length-1].salto):""}
+function saltoSalvo(b,maq){if(semSalto(b))return "";const rs=rowsDoEx(b).filter(r=>r.salto&&strip(r.maq)===strip(maq));return rs.length?fmtSalto(rs[rs.length-1].salto):""}
 function ultimaNaMaquina(b,maq){const rs=rowsDoEx(b);for(let i=rs.length-1;i>=0;i--)if(strip(rs[i].maq)===strip(maq)){const d=rs[i].dateS;return rs.filter(x=>x.dateS===d&&strip(x.maq)===strip(maq))}return []}
 function aplicarMaquina(d){
   d.blocks.forEach(b=>{if(b.cardio)return;
     if(b.maq===undefined){const rs=rowsDoEx(b).slice().reverse(),g=strip(d.academia);const r=rs.find(x=>x.maq&&(!g||strip(x.academia)===g))||rs.find(x=>x.maq);b.maq=r?r.maq:"";b.salto=b.maq?saltoSalvo(b,b.maq):""}
+    if(semSalto(b))b.salto="";
     maquinaNasSeries(b)});
 }
 function maquinaNasSeries(b){
@@ -501,13 +502,25 @@ function maquinaNasSeries(b){
     s.last={feitas:String(r.feitas||""),peso:String(r.peso||""),reps:r.reps,pesoN:r.pesoN,vol:r.vol,skipped:!r.done};
     if(!String(s.reps).trim())s.peso=String(r.peso||"").trim()||s.peso});
 }
+// Anilha ou peso livre (leg press, panturrilhas, supinos de máquina de anilha, puxada alta lateral,
+// remadas, barras e halteres): a carga sobe pela anilha que a pessoa põe, não por degrau de máquina,
+// então não faz sentido perguntar de quanto em quanto sobe.
+const NOME_ANILHA=/leg press|panturrilha sentad|supino (inclinado|reto) maquina|puxada alta lateral|remada baixa articulada|remada (curvada|inclinada)|desenvolvimento militar|barra w|com barra|halter|anilha/;
+function semSalto(b){
+  if(!b||b.cardio)return false;
+  if(NOME_ANILHA.test(strip(b.name||"")))return true;
+  // Carga anotada "cada lado" é anilha posta nos dois lados.
+  const cl=v=>/\b(cl|cada lado)\b/i.test(String(v||""));
+  if((b.sets||[]).some(s=>cl(s.peso)||cl(s.last&&s.last.peso)))return true;
+  return rowsDoEx(b).some(r=>cl(r.peso));
+}
 // Peso livre não tem marca de máquina: o campo só aparece se a pessoa já tiver anotado uma.
 const ehLivre=n=>{const t=strip(n);return /halter|barra|prancha|no banco|mergulho|serrote|^stiff$/.test(t)&&!/pulley|polia|maquina|smith|cross/.test(t)};
 function maqHtml(b){
   if(!b.maq&&!b.maqEdit&&ehLivre(b.name))return "";
   if(b.maqEdit)return '<div class="maq-ed"><input data-f="maq" list="maq-list" value="'+esc(b.maq||"")+'" placeholder="Marca da máquina (ex.: Cimerian)" aria-label="Marca da máquina" autocomplete="off"><datalist id="maq-list">'+nomesMaquinas().map(n=>'<option value="'+esc(n)+'">').join("")+'</datalist>'+
-    '<label class="small">sobe de <select data-f="salto" aria-label="De quantos em quantos kg a máquina sobe"><option value="">?</option>'+SALTOS.map(v=>'<option'+(fmtSalto(b.salto)===v?" selected":"")+'>'+v+'</option>').join("")+'</select> kg</label><button class="btn small" data-act="maq-ok">OK</button></div>';
-  return '<button class="maq-l" data-act="maq">'+(b.maq?'Máquina: <b>'+esc(b.maq)+'</b>'+(b.salto?' · sobe de '+esc(fmtSalto(b.salto))+' em '+esc(fmtSalto(b.salto))+' kg':' · de quanto sobe?'):'Qual máquina? Toque para anotar a marca')+' <span aria-hidden="true">✎</span></button>'+
+    (semSalto(b)?"":'<label class="small">sobe de <select data-f="salto" aria-label="De quantos em quantos kg a máquina sobe"><option value="">?</option>'+SALTOS.map(v=>'<option'+(fmtSalto(b.salto)===v?" selected":"")+'>'+v+'</option>').join("")+'</select> kg</label>')+'<button class="btn small" data-act="maq-ok">OK</button></div>';
+  return '<button class="maq-l" data-act="maq">'+(b.maq?'Máquina: <b>'+esc(b.maq)+'</b>'+(b.salto?' · sobe de '+esc(fmtSalto(b.salto))+' em '+esc(fmtSalto(b.salto))+' kg':(semSalto(b)?"":' · de quanto sobe?')):'Qual máquina? Toque para anotar a marca')+' <span aria-hidden="true">✎</span></button>'+
     (b.novaMaq?'<div class="alerts"><span class="small muted">Primeira vez na '+esc(b.maq)+'. Cada marca pesa diferente: a carga da '+esc(b.maqAntes)+' é só uma referência, e hoje vira a referência desta máquina.</span></div>':"");
 }
 function prepararDraft(d){d.blocks=juntarUnilaterais(d.blocks);d.academia=d.academia||ultimaAcademia();aplicarAcademia(d);aplicarMaquina(d);aplicarMetaCoach(d);return d}
@@ -1026,7 +1039,7 @@ function bindLancar(){
     const mo=card.querySelector('[data-act="maq-ok"]');
     if(mo){const inp=card.querySelector('[data-f="maq"]'),sel=card.querySelector('[data-f="salto"]');
       inp.addEventListener("change",()=>{const sv=saltoSalvo(b,inp.value.trim());if(sv&&SALTOS.includes(sv))sel.value=sv});
-      const ok=()=>{const nm=inp.value.trim();b.maq=nm?(nomesMaquinas().find(x=>strip(x)===strip(nm))||nm.charAt(0).toUpperCase()+nm.slice(1)):"";b.salto=b.maq?sel.value:"";b.maqEdit=false;
+      const ok=()=>{const nm=inp.value.trim();b.maq=nm?(nomesMaquinas().find(x=>strip(x)===strip(nm))||nm.charAt(0).toUpperCase()+nm.slice(1)):"";b.salto=b.maq&&sel?sel.value:"";b.maqEdit=false;
         maquinaNasSeries(b);aplicarMetaCoach(S.draft);saveDraft();rerenderCard(bi);if(b.maq)toast("Máquina anotada: "+b.maq+(b.salto?", sobe de "+b.salto+" kg":"")+". O coach compara a carga só nela.")};
       mo.onclick=ok;inp.addEventListener("keydown",e=>{if(e.key==="Enter")ok()})}
     const gs=card.querySelector('[data-act="grupo"]');
@@ -1146,11 +1159,21 @@ function swapExercise(b,name){
     b.uni=false;delete b.lado;
     b.sets=b.sets.filter(s=>s.lado!=="D").map((s,i)=>{delete s.lado;delete s.exNome;s.n=i+1;return s});
   }
+  // Trocou por um exercício unilateral (ex.: puxada alta → remada baixa articulada unilateral):
+  // o cartão se separa sozinho em E e D, sem precisar incluir o outro lado à mão.
+  if(!b.uni&&!b.cardio&&!b.par&&(ladoDe(name)||/unilateral/i.test(name))){
+    b.uni=true;delete b.lado;const sets=[];
+    b.sets.forEach(s=>{s.lado="E";
+      const d=Object.assign(makeSet(s.n,null),{meta:s.meta,peso:s.peso,lado:"D"});
+      if(s.aq){d.aq=true;d.aqn=s.aqn}if(s.dc){d.dc=true;d.dcn=s.dcn}
+      sets.push(s,d)});
+    b.sets=sets;
+  }
   if(b.uni){
     const L=ladoDe(name);const nome=L?L.base:name;b.orig=b.orig||b.name;b.name=nome;b.grupo=S.exMap.get(strip(nome))||guessGroup(nome);
     b.sets.forEach(s=>{s.exNome=nome+" "+s.lado;const p=lastExact(s.exNome),r=p[s.n-1]||null;
       s.last=r?{feitas:String(r.feitas||""),peso:String(r.peso||""),reps:r.reps,pesoN:r.pesoN,vol:r.vol,skipped:!r.done}:null;
-      if(!String(s.reps).trim())s.peso=r?String(r.peso||"").trim():""});
+      if(!String(s.reps).trim())s.peso=r?String(r.peso||"").trim():(p.length?String(p[p.length-1].peso||"").trim():"")});
     if(strip(b.orig)===strip(b.name))delete b.orig;return;
   }
   const prev=lastExact(name);
