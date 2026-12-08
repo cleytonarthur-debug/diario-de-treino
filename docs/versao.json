@@ -1,7 +1,7 @@
 {
-  "versao": "2.49.7",
-  "data": "05/12/2026",
+  "versao": "2.49.8",
+  "data": "08/12/2026",
   "notas": [
-    "Sem salto de carga em anilha e peso livre; unilateral separa sozinho"
+    "Isometria aceita tempo; desenvolvimento no cross e sentado separados"
   ]
 }

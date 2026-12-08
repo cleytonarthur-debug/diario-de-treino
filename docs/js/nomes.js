@@ -34,7 +34,7 @@ const R=[
   [/voador|peck ?deck/,"Voador peito"],
   [/face ?pull/,"Face pull na corda"],
   [/elevacao lateral/,n=>/polia|cabo/.test(n)?"Elevação lateral na polia unilateral":"Elevação lateral com halteres",true],
-  [/desenvolvimento/,n=>/smith/.test(n)?"Desenvolvimento no Smith":/maquina|articulad/.test(n)?"Desenvolvimento máquina":/militar/.test(n)?"Desenvolvimento militar com barra":"Desenvolvimento com halteres sentado"],
+  [/desenvolvimento/,n=>/smith/.test(n)?"Desenvolvimento no Smith":/cross|polia|cabo/.test(n)?"Desenvolvimento ombro no cross":/maquina|articulad/.test(n)?"Desenvolvimento máquina":/militar/.test(n)?"Desenvolvimento militar com barra":/halter/.test(n)?"Desenvolvimento com halteres sentado":/sentad/.test(n)?"Desenvolvimento ombro sentado":"Desenvolvimento com halteres sentado"],
   [/supino/,n=>/inclinad/.test(n)?(/halter/.test(n)?"Supino inclinado com halteres":/maquina|articulad/.test(n)?"Supino inclinado máquina":"Supino inclinado com barra"):/declinad/.test(n)?"Supino declinado":/maquina|articulad/.test(n)?"Supino reto máquina":/halter/.test(n)?"Supino reto com halteres":"Supino reto com barra"],
   [/cross ?(over)?.*polia alta|cross ?polia alta/,"Crossover polia alta"],
   [/cross ?(over)?.*polia baixa|cross ?polia baixa/,"Crossover polia baixa"],
