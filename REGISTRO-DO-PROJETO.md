@@ -512,3 +512,13 @@ Esta versão substitui o modelo "aquecimento com séries extras" da v2.39.0 (que
 
 Planilha do professor: modelo "Peito e Triceps" remontado na ordem real do treino de 08/12, isometria com 40 kg cada lado logo depois da panturrilha (mesmo peso na maquina), e as 3 linhas do historico de 08/12 renomeadas para "Desenvolvimento ombro sentado" (30/30/35 kg), que e outro exercicio do cross (45/55 kg).
 
+## 2.49.9 - 12/12/2026
+
+**Cartao "Alunos escreveram".** O professor nao tinha onde ler o que o aluno escreve: o texto do fim do treino caia so no comentario do dia (Aluno > Calendario > toque no dia) e as respostas das metas na aba "Respostas as metas". A Sthefany escreveu em 03/12 e ele nao achou.
+
+- `backend/Code.gs`, `resumoAluno_`: alem de `t`, `ex` e `a`, o resumo de cada aluno leva `cm` - ate 40 comentarios dos ultimos 90 dias, cada um `[data, treino, exercicio, texto]`. Pega `[Treino] ...`, `[Exercicio] ...` e observacao solta (tirando `[Meta coach]` e `No lugar de:`). Subido com `clasp push -f` + `clasp deploy` na implantacao numerada: versao 42 do script, com o sim direto do Cleyton.
+- `docs/js/app.js`: `recadosAlunos()`, `recadosTile()` e `abrirRecados()`. O cartao entra na tela inicial do professor entre "Alunos" e o financeiro, mostra quantas mensagens novas existem (borda grossa, classe `.rec-novo`) e abre uma janela com nome, data, exercicio e o texto. O que ja foi aberto fica guardado em `dt2-recados-lidos` no aparelho.
+- O resumo do aluno fica 6 h em cache no servidor (`res:<id>`), limpo quando o aluno grava um treino. Entao comentario antigo pode levar ate 6 h para aparecer; comentario novo aparece assim que ele salva.
+
+Planilha da Sthefany: plano "Hipertrofia e Forca (5x semana)" (PDF de 06/12) escrito na aba Modelos em 5 treinos (Segunda a Sexta), carga em branco de proposito. No Painel, aba Alunos, o metodo `m-gluteovl01` e a data de inicio foram apagados da linha dela a pedido do professor, para o plano novo valer.
+
