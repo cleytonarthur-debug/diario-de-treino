@@ -458,7 +458,18 @@ function aplicarAcademia(d){
 /* A meta que sobe a carga vai para a última série do exercício, já com o peso preenchido. */
 // Meta com carga que a máquina não tem (57 kg numa de 5 em 5): vai para o próximo degrau real.
 function ajustarMetaAoSalto(b){
-  const m=b.metaC,sl=parseFloat(fmtSalto(b.salto).replace(",","."));if(!m||m.peso==null||!(sl>0))return;
+  const m=b.metaC,sl=parseFloat(fmtSalto(b.salto).replace(",","."));if(!m||m.peso==null)return;
+  // Sem degrau cadastrado (halter, barra), a meta cai num valor que existe: multiplo de 2,5 kg (1 kg abaixo de 10).
+  if(!(sl>0)){
+    const passo=m.peso<10?1:2.5,q0=m.peso/passo;
+    if(Math.abs(q0-Math.round(q0))>1e-6){
+      const baixo=Math.round(Math.floor(q0)*passo*100)/100;
+      if(baixo>0){const txt0=v=>String(v).replace(".",",");
+        m.texto=String(m.texto).replace(new RegExp(txt0(m.peso).replace(".","\\.")+"\\s*kg","i"),txt0(baixo)+" kg");
+        if(m.pesoT!=null)m.pesoT=m.pesoT*(baixo/m.peso);m.peso=baixo;}
+    }
+    return;
+  }
   const q=m.peso/sl;if(Math.abs(q-Math.round(q))<1e-6)return;
   const novo=Math.round(Math.ceil(q)*sl*100)/100,fator=novo/m.peso,txt=v=>String(v).replace(".",",");
   m.texto=String(m.texto).replace(new RegExp(txt(m.peso).replace(".","\\.")+"\\s*kg","i"),txt(novo)+" kg");

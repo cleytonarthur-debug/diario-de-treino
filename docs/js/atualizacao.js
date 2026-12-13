@@ -5,7 +5,7 @@
    VERSAO e DATA são trocados pelo script tools/versao.mjs a cada publicação. */
 window.Atualizacao=(function(){
 "use strict";
-const VERSAO="2.49.9";
+const VERSAO="2.49.10";
 const DATA="12/12/2026";
 const K="dt2-ultima-verificacao";
 
