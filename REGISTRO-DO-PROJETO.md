@@ -522,3 +522,9 @@ Planilha do professor: modelo "Peito e Triceps" remontado na ordem real do trein
 
 Planilha da Sthefany: plano "Hipertrofia e Forca (5x semana)" (PDF de 06/12) escrito na aba Modelos em 5 treinos (Segunda a Sexta), carga em branco de proposito. No Painel, aba Alunos, o metodo `m-gluteovl01` e a data de inicio foram apagados da linha dela a pedido do professor, para o plano novo valer.
 
+## 2.49.10 - 12/12/2026
+
+**Meta do coach so em peso que existe.** Em 12/12 o coach pediu "17,6 kg" na rosca Scott. `ajustarMetaAoSalto` (app.js) so arredondava quando o exercicio tinha degrau de maquina cadastrado; sem degrau (halter, barra) o numero da progressao ia cru para a tela. Agora, sem degrau, a meta e arredondada PARA BAIXO ate um multiplo de 2,5 kg (1 kg abaixo de 10 kg), e o texto da meta acompanha. Arredondar para baixo e de proposito: o proximo halter costuma ser um salto grande demais (17,5 -> 20), entao a evolucao vira repeticao.
+
+Planilha do professor, pedidos escritos nos treinos da semana: rosca alternada volta para 15 kg com meta de 24 repeticoes (ele nao consegue 17,5); rosca Scott fica 17,5 kg nas tres series; voador inverso do Ombro (curto) cai para 65 kg (posterior de ombro direito inflamado em 11/12); Perna B remontado na sequencia de 10/12, comecando pelas panturrilhas e com a primeira serie da extensora como preparatoria (ele pediu aquecimento), leg press ate 140 kg cada lado e descompressao com 160.
+
