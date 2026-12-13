@@ -2538,6 +2538,31 @@ function resumoDe(id){
   if(!r.s||(r.s[0]&&!(r.s[0].date instanceof Date)))r.s=(r.t||[]).map(x=>({dateS:x[0],date:parseDate(x[0]),treino:x[1],vol:x[2],series:x[3],e:x[4]})).filter(x=>x.date).sort((a,b)=>a.date-b.date);
   return r;
 }
+// Recados dos alunos: o que cada um escreveu no fim do treino ou na observacao de um exercicio.
+function recadosAlunos(){
+  const out=[],corte=+diaZero()-30*864e5;
+  (S.alunos||[]).forEach(a=>{if(a.master)return;const r=resumoDe(a.id);if(!r||!r.cm)return;
+    r.cm.forEach(c=>{const d=parseDate(c[0]);if(!d||+d<corte)return;
+      out.push({nome:primeiroNome(a),date:d,dateS:String(c[0]),treino:c[1]||"",ex:c[2]||"",txt:String(c[3]||""),
+        k:a.id+"|"+c[0]+"|"+(c[2]||"")+"|"+String(c[3]||"").slice(0,40)})})});
+  return out.sort((x,y)=>y.date-x.date);
+}
+const recLidos=()=>new Set(store("dt2-recados-lidos")||[]);
+function recadosTile(){
+  const rs=recadosAlunos();if(!rs.length)return "";
+  const l=recLidos(),n=rs.filter(r=>!l.has(r.k)).length;
+  return '<button class="home-alunos'+(n?" rec-novo":"")+'" data-ir="recal">'+Icone("speakerphone",28)+'<span><b>Alunos escreveram</b>'+
+    (n?n+(n===1?" mensagem nova":" mensagens novas"):"nenhuma nova \u00b7 ver as \u00faltimas")+'</span>'+Icone("chevron-right",22)+'</button>';
+}
+function abrirRecados(){
+  const rs=recadosAlunos(),l=recLidos();
+  const ov=document.createElement("div");ov.className="pin-ov";
+  ov.innerHTML='<div class="pin-big pin-dia"><h3>O que os alunos escreveram</h3>'+
+    (rs.length?rs.map(r=>'<div class="dia-res"><div class="dia-l"><b>'+esc(r.nome)+(l.has(r.k)?"":" \u00b7 novo")+'</b><span>'+esc(r.dateS.slice(0,5))+(r.ex?" \u00b7 "+esc(r.ex):r.treino?" \u00b7 "+esc(r.treino):"")+'</span></div><div class="dia-c">\u201c'+esc(r.txt)+'\u201d</div></div>').join(""):'<p class="muted small" style="text-align:left">Ningu\u00e9m escreveu nos \u00faltimos 30 dias.</p>')+
+    '<button class="btn primary" style="margin-top:12px">Fechar</button></div>';
+  ov.onclick=e=>{if(e.target===ov||e.target.tagName==="BUTTON")fecharOv(ov)};
+  store("dt2-recados-lidos",rs.map(r=>r.k));mostrarOv(ov);setTimeout(()=>{if(S.view==="inicio")render()},0);
+}
 function diaZero(d){const h=d||new Date();return new Date(h.getFullYear(),h.getMonth(),h.getDate())}
 const diasEntre=(a,b)=>Math.round((diaZero(b)-diaZero(a))/864e5);
 const ultimoTreino=(r,ate)=>{if(!r)return null;const s=r.s.filter(x=>!ate||x.date<=ate);return s.length?s[s.length-1]:null};
@@ -3659,8 +3684,9 @@ function renderInicio(){
     $("#inicio-tela").innerHTML='<div class="home-wrap">'+semanaCartaoHtml()+'<div class="home-prof">'+
       '<button class="home-hero" data-ir="lancar"><span class="home-halter">'+Icone("barbell",136)+'</span><span><b>Treinar</b><span>'+esc(textoTreinar())+'</span></span></button>'+
       '<div class="home-col">'+tile("coach","speakerphone","Avaliação do Coach")+tile("evo","trending-up","Evolução")+tile("aval","ruler-measure","Avaliação física")+tile("perfil","user-circle","Perfil")+'</div></div>'+
-      '<button class="home-alunos" data-ir="alunos">'+Icone("users",28)+'<span><b>Alunos</b>'+ativos+(ativos===1?" ativo":" ativos")+(at?" · "+at+(at===1?" pede atenção":" pedem atenção"):"")+(rel?" · "+rel+(rel===1?" relatório pronto":" relatórios prontos"):"")+'</span>'+Icone("chevron-right",22)+'</button>'+finTile()+'</div>';
+      '<button class="home-alunos" data-ir="alunos">'+Icone("users",28)+'<span><b>Alunos</b>'+ativos+(ativos===1?" ativo":" ativos")+(at?" · "+at+(at===1?" pede atenção":" pedem atenção"):"")+(rel?" · "+rel+(rel===1?" relatório pronto":" relatórios prontos"):"")+'</span>'+Icone("chevron-right",22)+'</button>'+recadosTile()+finTile()+'</div>';
     $("#inicio-tela").querySelectorAll("[data-ir]").forEach(b=>b.onclick=()=>{
+      if(b.dataset.ir==="recal"){abrirRecados();return}
       if(b.dataset.ir==="alunos"){S.alunoForm=null;S.alunosAba="lista";S.calDia=null;carregarPainel()}
       if(b.dataset.ir==="lancar"){S.picker=false;S.modEdit=null}
       if(b.dataset.ir==="fin"){S.finAluno=b.dataset.a||null;S.finDe="";S.finEdit=false;S.finPag=false;S.ctxAluno=false;carregarFin(true)}

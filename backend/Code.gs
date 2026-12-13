@@ -1904,9 +1904,24 @@ function chaveEx_(n) { return norm_(n).replace(/\b(d|e|direit[oa]|esquerd[oa]|do
 function resumoAluno_(al) {
   const ss = abrirPlanilhaAluno_(al);
   const corte = Date.now() - RESUMO_DIAS * 864e5, sessoes = {}, ordem = [], ex = [], exIdx = {};
+  // O que a pessoa escreveu (fim do treino ou num exercicio), para o professor ver sem abrir dia por dia.
+  const corteCm = Date.now() - 90 * 864e5, cm = [];
   lerAba_(ss, ABA_HIST, HEAD_HIST.length).forEach(function (r) {
     const m = String(r[0] || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
     if (!m || new Date(+m[3], +m[2] - 1, +m[1]).getTime() < corte) return;
+    if (new Date(+m[3], +m[2] - 1, +m[1]).getTime() >= corteCm) {
+      const obs = String(r[12] || '').trim();
+      if (obs) {
+        const mt = obs.match(/\[Treino\]\s*([\s\S]*)$/);
+        const me = obs.match(/\[Exerc[ií]cio\]\s*([^\[]*)/);
+        if (mt && mt[1].trim()) cm.push([r[0], String(r[2] || '').trim(), '', mt[1].trim().slice(0, 300)]);
+        if (me && me[1].trim()) cm.push([r[0], String(r[2] || '').trim(), String(r[5] || '').trim(), me[1].trim().slice(0, 300)]);
+        if (!mt && !me) {
+          const limpo = obs.replace(/\[[^\]]*\]/g, '').replace(/·?\s*No lugar de:[^·]*/gi, '').replace(/\s+/g, ' ').trim();
+          if (limpo) cm.push([r[0], String(r[2] || '').trim(), String(r[5] || '').trim(), limpo.slice(0, 300)]);
+        }
+      }
+    }
     if (/n[aã]o fiz/i.test(String(r[3] || ''))) return;
     const reps = repsDe_(r[8], r[7]);
     if (!reps) return;
@@ -1926,6 +1941,7 @@ function resumoAluno_(al) {
   const out = {
     ux: rel.length ? rel[rel.length - 1][2] : '',
     ex: ex,
+    cm: cm.slice(-40),
     t: ordem.map(function (k) { const s = sessoes[k]; return [s.d, s.t, Math.round(s.v), s.n, Object.keys(s.e).map(function (i) { return [+i, Math.round(s.e[i] * 10) / 10]; })]; }),
     a: av.linhas.map(function (l) { const o = {}; av.cabecalho.forEach(function (c, i) { if (RESUMO_AV.indexOf(c) >= 0 && l.valores[i] !== '') o[c] = l.valores[i]; }); return o; })
   };
