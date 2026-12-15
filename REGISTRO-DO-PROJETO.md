@@ -528,3 +528,7 @@ Planilha da Sthefany: plano "Hipertrofia e Forca (5x semana)" (PDF de 06/12) esc
 
 Planilha do professor, pedidos escritos nos treinos da semana: rosca alternada volta para 15 kg com meta de 24 repeticoes (ele nao consegue 17,5); rosca Scott fica 17,5 kg nas tres series; voador inverso do Ombro (curto) cai para 65 kg (posterior de ombro direito inflamado em 11/12); Perna B remontado na sequencia de 10/12, comecando pelas panturrilhas e com a primeira serie da extensora como preparatoria (ele pediu aquecimento), leg press ate 140 kg cada lado e descompressao com 160.
 
+## 2.49.11 - 15/12/2026
+
+**Rodape do treino so conta o que foi feito.** O rodape mostrava "6 series feitas - 3 nao feitas". A conta era savableSets() - doneSets(): o primeiro soma as series preenchidas e as marcadas "nao fiz" incluindo preparatorias, o segundo ignora preparatorias. Entao todo aquecimento lancado aparecia como serie nao feita. Ele pediu para tirar: o rodape agora mostra so "N series feitas". O que foi marcado "nao fiz" continua indo para a planilha como antes.
+

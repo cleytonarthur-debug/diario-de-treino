@@ -1276,7 +1276,8 @@ function addExercise(campo,pos){
 }
 function updateBar(){
   const n=savableSets(),feitas=doneSets();
-  $("#sb-count").textContent=feitas+(feitas===1?" série feita":" séries feitas")+(n>feitas?" · "+(n-feitas)+" não feita"+(n-feitas>1?"s":""):"");
+  // So o que ele fez. O contador de "nao feitas" somava as preparatorias e confundia mais do que ajudava.
+  $("#sb-count").textContent=feitas+(feitas===1?" série feita":" séries feitas");
   const save=$("#sb-save"),cancel=$("#sb-cancel");
   const off=!navigator.onLine;
   const fs=$("#fim-save");if(fs){fs.disabled=S.saving||off||n===0;fs.textContent=S.saving?"Salvando…":off?"Sem internet":"Concluir treino"}
